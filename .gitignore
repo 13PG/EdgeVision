@@ -13,8 +13,6 @@ __pycache__/
 *.rknn
 *.mp4
 *.mov
-*.jpg
-*.jpeg
 *.csv
 *.jsonl
 *.tar.gz

@@ -10,6 +10,13 @@
 | 配置和事件 | AT24C02 双槽 CRC 配置，eMMC JSONL 轮转、截图和尾行恢复 |
 | 部署 | systemd 管理监控和 RTSP，使用专用账户，开机自启和异常重启 |
 
+- 外设截图
+![设备截图](docs/设备截图.jpg)
+
+- 运行截图
+![运行截图](docs/运行截图.png)
+
+
 [项目讲解与数据流](docs/architecture.md) · [部署与启动](docs/deployment.md) · [实板验收](docs/acceptance.md) · [演示提纲](docs/demo-runbook.md)
 
 ## 在 Docker 或 OrbStack 中编译
