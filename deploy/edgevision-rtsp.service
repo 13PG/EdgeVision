@@ -1,0 +1,24 @@
+[Unit]
+Description=EdgeVision H.264 RTSP over TCP
+Wants=edgevision.service
+After=edgevision.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+User=edgevision
+Group=edgevision
+SupplementaryGroups=video render
+Environment=GI_TYPELIB_PATH=/opt/edgevision/runtime/lib/girepository-1.0
+Environment=LD_LIBRARY_PATH=/opt/edgevision/runtime/lib
+ExecStart=/usr/bin/python3 -u /opt/edgevision/bin/edgevision_rtsp.py --preview-port 8080 --port 8554
+Restart=on-failure
+RestartSec=3s
+TimeoutStopSec=20s
+KillMode=mixed
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

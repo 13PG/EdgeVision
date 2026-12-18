@@ -1,0 +1,30 @@
+[Unit]
+Description=EdgeVision local monitoring and event storage
+After=local-fs.target
+RequiresMountsFor=/opt/edgevision /var/lib/edgevision
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+User=edgevision
+Group=edgevision
+SupplementaryGroups=video render i2c
+EnvironmentFile=/etc/edgevision/board.env
+StateDirectory=edgevision
+StateDirectoryMode=0750
+RuntimeDirectory=edgevision
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+ExecStartPre=+/opt/edgevision/bin/edgevision-outputs prepare
+ExecStartPre=+/opt/edgevision/bin/edgevision-imu
+ExecStart=/opt/edgevision/bin/edgevisiond monitor ${EDGEVISION_CAMERA} /opt/edgevision/model/yolov5s-640-640.rknn /var/lib/edgevision/events --eeprom /dev/i2c-3 --imu auto --imu-reference /run/edgevision/imu-reference --preview-port 8080 --ack-token-file /etc/edgevision/ack-token
+ExecStopPost=+/opt/edgevision/bin/edgevision-outputs off
+Restart=on-failure
+RestartSec=3s
+TimeoutStopSec=25s
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

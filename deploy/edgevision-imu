@@ -1,0 +1,33 @@
+#!/bin/sh
+# The optional MPU6050 must never prevent local visual monitoring.
+set -eu
+[ "${EDGEVISION_MPU6050:-0}" = 1 ] || exit 0
+
+module=/opt/edgevision/drivers/edge_mpu6050.ko
+adapter=/sys/bus/i2c/devices/i2c-3
+device=/sys/bus/i2c/devices/3-0068
+
+if [ -e "$device" ]; then
+    if [ "$(basename "$(readlink -f "$device/driver")")" != edge_mpu6050 ]; then
+        echo "I2C3 address 0x68 already exists; keeping its current binding" >&2
+    fi
+    exit 0
+fi
+
+if [ ! -w "$adapter/new_device" ] || [ ! -r "$module" ]; then
+    echo "MPU6050 adapter or module is unavailable" >&2
+    exit 0
+fi
+
+if [ "$(i2ctransfer -y 3 w1@0x68 0x75 r1 2>/dev/null || true)" != 0x68 ]; then
+    echo "No matching MPU6050 found on I2C3 at 0x68" >&2
+    exit 0
+fi
+
+if [ ! -d /sys/module/edge_mpu6050 ] && ! insmod "$module"; then
+    echo "MPU6050 module failed to load" >&2
+    exit 0
+fi
+if ! printf 'edge_mpu6050 0x68\n' > "$adapter/new_device"; then
+    echo "Could not register MPU6050 on I2C3" >&2
+fi

@@ -1,0 +1,26 @@
+#!/bin/sh
+# Privileged systemd hooks operate only on the two alarm outputs.
+set -eu
+
+action=${1:-}
+case "$action" in
+    prepare|off) ;;
+    *) echo "Usage: $0 prepare|off" >&2; exit 2 ;;
+esac
+
+status=0
+for name in gpio1b0 gpio1a4; do
+    brightness="/sys/class/leds/$name/brightness"
+    if [ ! -f "$brightness" ]; then
+        printf 'Alarm output is unavailable: %s\n' "$brightness" >&2
+        if [ "$action" = prepare ]; then status=1; fi
+        continue
+    fi
+    if ! printf '0\n' > "$brightness"; then
+        status=1
+    fi
+    if [ "$action" = prepare ] && ! { chgrp edgevision "$brightness" && chmod g+w "$brightness"; }; then
+        status=1
+    fi
+done
+exit "$status"

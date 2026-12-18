@@ -1,0 +1,8 @@
+.git
+build
+out
+bundle
+sdk
+*.tar.gz
+*.mp4
+*.log
