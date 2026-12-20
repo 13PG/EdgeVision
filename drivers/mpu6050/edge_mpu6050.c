@@ -180,7 +180,7 @@ static int edge_mpu6050_probe(struct i2c_client *client)
 	if (ret)
 		return ret;
 
-	/* 只清除睡眠位，保留同一寄存器里的时钟源等其他配置。 */
+	/* 唤醒芯片，方便芯片从低功耗模型醒来。只清除睡眠位，保留同一寄存器里的时钟源等其他配置。 */
 	ret = regmap_update_bits(sensor->regmap, MPU6050_REG_PWR_MGMT_1,
 				 MPU6050_SLEEP, 0);
 	if (ret)
@@ -223,3 +223,30 @@ module_i2c_driver(edge_mpu6050_driver);
 
 MODULE_DESCRIPTION("EdgeVision MPU6050 direct-mode IIO accelerometer");
 MODULE_LICENSE("GPL");
+
+
+/*
+你可以先写下面六条注释，再逐条填代码。不同芯片、不同子系统会替换具体 API。
+
+1. 接收总线传来的设备对象，确定硬件访问入口。
+2. 准备每台设备自己的状态，申请需要的资源。
+3. 访问硬件，确认设备可以正常通信、型号符合预期。
+4. 配置硬件。修改需要恢复的状态前，先安排清理动作。
+5. 填好回调和设备描述，最后注册国内核子系统。
+6. 成功返回 0，失败返回负错误码。
+
+判断某个变量该放哪儿，有一个很实用的问题：probe() 返回以后，其他回调还需要它吗？ 
+id 只用来确认芯片身份，用局部变量就够了。
+regmap 和 accel_scale_nano 后续要供 read_raw() 使用，
+sleep_before 解绑时还要用，
+所以这三项要放进 struct edge_mpu6050。想明白这点，就能自己决定下一份驱动的私有结构体该写哪些字段 
+*/
+
+
+
+应用读取 in_accel_x_raw
+  → IIO 调用 edge_mpu6050_read_raw()，传入 X 轴和 RAW
+  → 驱动用 iio_priv() 找回 probe 阶段保存的 sensor
+  → 用 sensor->regmap 从 X 轴起始寄存器 0x3b 读取两个字节
+  → 合成一个有符号 16 位数，交回 IIO
+  → IIO 把数值以文本形式交给应用
